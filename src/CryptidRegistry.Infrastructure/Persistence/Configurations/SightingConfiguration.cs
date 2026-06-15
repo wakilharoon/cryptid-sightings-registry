@@ -20,12 +20,18 @@ public class SightingConfiguration : IEntityTypeConfiguration<Sighting>
             .HasMaxLength(2000);
 
         builder.Property(s => s.ObservedAt)
+            .HasConversion(
+                v => v.ToUnixTimeMilliseconds(),
+                v => DateTimeOffset.FromUnixTimeMilliseconds(v))
             .IsRequired();
 
         builder.Property(s => s.ReportedBy)
             .IsRequired();
 
         builder.Property(s => s.CreatedAt)
+            .HasConversion(
+                v => v.ToUnixTimeMilliseconds(),
+                v => DateTimeOffset.FromUnixTimeMilliseconds(v))
             .IsRequired();
 
         // Store the enum as readable text "Verified" instead of an int 2.

@@ -1,6 +1,7 @@
 using CryptidRegistry.Api.Endpoints;
 using CryptidRegistry.Application.Cryptids;
 using CryptidRegistry.Application.Cryptids.Interfaces;
+using CryptidRegistry.Application.Sightings;
 using CryptidRegistry.Application.Sightings.Interfaces;
 using CryptidRegistry.Infrastructure.Persistence;
 using CryptidRegistry.Infrastructure.Repositories;
@@ -24,6 +25,7 @@ builder.Services.AddScoped<ICryptidRepository, CryptidRepository>();
 
 // Services DI
 builder.Services.AddScoped<CryptidService>();
+builder.Services.AddScoped<SightingService>();
 
 // OpenAPI document generation.
 builder.Services.AddOpenApi();
@@ -47,6 +49,8 @@ app.UseHttpsRedirection();
 
 var v1 = app.MapGroup("/v1");
 v1.MapGroup("/cryptids").MapCryptidEndpoints();
+v1.MapGroup("/cryptids/{cryptidId:guid}/sightings").MapCryptidSightingEndpoints();
+v1.MapGroup("/sightings").MapSightingEndpoints();
 
 app.MapGet("/", () => Results.Redirect("/scalar/v1"));
 
