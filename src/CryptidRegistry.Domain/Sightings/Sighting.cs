@@ -6,12 +6,19 @@ public class Sighting
 {
     public Guid Id { get; private set; }
     public Guid CryptidId { get; private set; }
-    public Coordinates Location { get; private set; }
-    public string Description { get; private set; }
+    public Coordinates Location { get; private set; } = null!;
+    public string Description { get; private set; } = null!;
     public DateTimeOffset ObservedAt { get; private set; }
     public Guid ReportedBy { get; private set; }
     public VerificationStatus Status { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
+
+    // For EF only. EF materializes entities through this and sets
+    // properties directly via their private setters, bypassing the
+    // birth logic in the public constructor. Application code cannot reach this.
+    private Sighting()
+    {
+    }
 
     public Sighting(Guid cryptidId, Coordinates location, string description, DateTimeOffset observedAt, Guid reportedBy)
     {

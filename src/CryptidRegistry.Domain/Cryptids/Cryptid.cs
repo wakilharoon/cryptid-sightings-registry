@@ -3,9 +3,16 @@
 public class Cryptid
 {
     public Guid Id { get; private set; }
-    public string Name { get; private set; }
-    public string Description { get; private set; }
+    public string Name { get; private set; } = null!;
+    public string Description { get; private set; } = null!;
     public string? Habitat { get; private set; }
+
+    // For EF only. EF materializes entities through this and sets
+    // properties directly via their private setters, bypassing the
+    // birth logic in the public constructor. Application code cannot reach this.
+    private Cryptid()
+    {
+    }
 
     public Cryptid(string name, string description, string? habitat = null)
     {
