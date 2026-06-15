@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CryptidRegistry.Api/CryptidRegistry.Api.csproj" />
+    <Project Path="src/CryptidRegistry.Application/CryptidRegistry.Application.csproj" />
+    <Project Path="src/CryptidRegistry.Domain/CryptidRegistry.Domain.csproj" />
+    <Project Path="src/CryptidRegistry.Infrastructure/CryptidRegistry.Infrastructure.csproj" />
+  </Folder>
+</Solution>

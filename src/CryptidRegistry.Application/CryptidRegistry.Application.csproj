@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\CryptidRegistry.Domain\CryptidRegistry.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

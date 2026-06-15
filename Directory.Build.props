@@ -1,0 +1,18 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- Apply to every project in the solution -->
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+
+    <!-- Compiler tracks nullability: turns runtime null-crashes into compile errors -->
+    <Nullable>enable</Nullable>
+
+    <!-- Modern C#: no need to write 'using System;' etc. at the top of every file -->
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Build fails on warnings, not just errors. Forces a clean codebase. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>
