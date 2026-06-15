@@ -1,4 +1,4 @@
-﻿using CryptidRegistry.Application.Sightings.Interfaces;
+﻿using CryptidRegistry.Application.Cryptids.Interfaces;
 using CryptidRegistry.Domain.Cryptids;
 using CryptidRegistry.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;

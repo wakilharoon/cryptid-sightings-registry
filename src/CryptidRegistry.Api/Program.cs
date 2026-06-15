@@ -1,3 +1,6 @@
+using CryptidRegistry.Api.Endpoints;
+using CryptidRegistry.Application.Cryptids;
+using CryptidRegistry.Application.Cryptids.Interfaces;
 using CryptidRegistry.Application.Sightings.Interfaces;
 using CryptidRegistry.Infrastructure.Persistence;
 using CryptidRegistry.Infrastructure.Repositories;
@@ -15,12 +18,18 @@ var connectionString = builder.Configuration.GetConnectionString("CryptidDatabas
 builder.Services.AddDbContext<CryptidDbContext>(options =>
     options.UseSqlite(connectionString));
 
-// Bind the repository interfaces to their EF implementations.
+// Repositories DI
 builder.Services.AddScoped<ISightingRepository, SightingRepository>();
 builder.Services.AddScoped<ICryptidRepository, CryptidRepository>();
 
+// Services DI
+builder.Services.AddScoped<CryptidService>();
+
 // OpenAPI document generation.
 builder.Services.AddOpenApi();
+
+// Validation
+builder.Services.AddValidation();
 
 var app = builder.Build();
 
@@ -36,6 +45,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.MapGet("/", () => "Cryptid Registry API");
+var v1 = app.MapGroup("/v1");
+v1.MapGroup("/cryptids").MapCryptidEndpoints();
+
+app.MapGet("/", () => Results.Redirect("/scalar/v1"));
 
 app.Run();

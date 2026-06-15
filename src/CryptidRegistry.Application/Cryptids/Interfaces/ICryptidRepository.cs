@@ -1,6 +1,6 @@
 ﻿using CryptidRegistry.Domain.Cryptids;
 
-namespace CryptidRegistry.Application.Sightings.Interfaces;
+namespace CryptidRegistry.Application.Cryptids.Interfaces;
 
 public interface ICryptidRepository
 {

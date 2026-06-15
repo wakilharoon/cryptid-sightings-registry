@@ -5,7 +5,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Cryptids\" />
+    <Folder Include="Sightings\DTOs\" />
   </ItemGroup>
 
 </Project>
