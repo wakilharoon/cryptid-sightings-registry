@@ -1,0 +1,16 @@
+﻿using CryptidRegistry.Domain.Sightings;
+
+namespace CryptidRegistry.Application.Sightings.Interfaces;
+
+public interface ISightingRepository
+{
+    Task<Sighting?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Sighting>> GetByCryptidAsync(Guid cryptidId, CancellationToken cancellationToken = default);
+
+    Task AddAsync(Sighting sighting, CancellationToken cancellationToken = default);
+
+    void Remove(Sighting sighting);
+
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}

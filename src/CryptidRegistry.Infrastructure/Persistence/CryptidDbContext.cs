@@ -4,13 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CryptidRegistry.Infrastructure.Persistence;
 
-public class CryptidDbContext : DbContext
+public class CryptidDbContext(DbContextOptions<CryptidDbContext> options) : DbContext(options)
 {
-    public CryptidDbContext(DbContextOptions<CryptidDbContext> options)
-        : base(options)
-    {
-    }
-
     public DbSet<Cryptid> Cryptids => Set<Cryptid>();
     public DbSet<Sighting> Sightings => Set<Sighting>();
 

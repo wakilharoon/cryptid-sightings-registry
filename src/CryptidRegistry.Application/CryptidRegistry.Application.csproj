@@ -4,4 +4,8 @@
     <ProjectReference Include="..\CryptidRegistry.Domain\CryptidRegistry.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Cryptids\" />
+  </ItemGroup>
+
 </Project>
