@@ -35,4 +35,10 @@ public class SightingRepository(CryptidDbContext context) : ISightingRepository
     {
         return context.SaveChangesAsync(cancellationToken);
     }
+
+    public Guid? GetVersion(Sighting sighting)
+    {
+        var entry = context.Entry(sighting);
+        return entry.Property<Guid>("Version").CurrentValue;
+    }
 }

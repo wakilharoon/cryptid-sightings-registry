@@ -53,8 +53,8 @@ public class SightingConfiguration : IEntityTypeConfiguration<Sighting>
         });
 
         // Optimistic concurrency token, powers ETags / If-Match.
-        builder.Property<byte[]>("Version")
-            .IsRowVersion();
+        builder.Property<Guid>("Version")
+            .IsConcurrencyToken();
 
         // Index for the common "all sightings of this cryptid" query.
         builder.HasIndex(s => s.CryptidId);

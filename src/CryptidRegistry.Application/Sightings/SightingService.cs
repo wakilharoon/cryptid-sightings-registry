@@ -22,10 +22,14 @@ public sealed class SightingService(ISightingRepository sightingRepository, ICry
         return MapToResponse(sighting);
     }
 
-    public async Task<SightingResponse?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<(SightingResponse Response, Guid? Version)?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var sighting = await sightingRepository.GetByIdAsync(id, cancellationToken);
-        return sighting is null ? null : MapToResponse(sighting);
+        if (sighting is null)
+            return null;
+
+        var version = sightingRepository.GetVersion(sighting);
+        return (MapToResponse(sighting), version);
     }
 
     public async Task<IReadOnlyList<SightingResponse>?> GetByCryptidAsync(Guid cryptidId, CancellationToken cancellationToken = default)

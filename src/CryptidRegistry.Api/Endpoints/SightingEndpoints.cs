@@ -1,4 +1,5 @@
-﻿using CryptidRegistry.Application.Sightings;
+﻿using CryptidRegistry.Api.Infrastructure;
+using CryptidRegistry.Application.Sightings;
 using CryptidRegistry.Application.Sightings.DTOs;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -37,12 +38,18 @@ public static class SightingEndpoints
             : TypedResults.Created($"/v1/sightings/{sighting.Id}", sighting);
     }
 
-    private static async Task<Results<Ok<SightingResponse>, NotFound>> GetSightingById(Guid id, SightingService service, CancellationToken cancellationToken)
+    private static async Task<Results<Ok<SightingResponse>, NotFound>> GetSightingById(Guid id, SightingService service, HttpContext httpContext, CancellationToken cancellationToken)
     {
-        var sighting = await service.GetByIdAsync(id, cancellationToken);
-        return sighting is null
-            ? TypedResults.NotFound()
-            : TypedResults.Ok(sighting);
+        var result = await service.GetByIdAsync(id, cancellationToken);
+        if (result is null)
+            return TypedResults.NotFound();
+
+        var (response, version) = result.Value;
+
+        if (version is not null)
+            httpContext.Response.Headers.ETag = ETag.FromVersion(version.Value);
+
+        return TypedResults.Ok(response);
     }
 
     private static async Task<Results<Ok<IReadOnlyList<SightingResponse>>, NotFound>> GetSightingsByCryptid(Guid cryptidId, SightingService service, CancellationToken cancellationToken)

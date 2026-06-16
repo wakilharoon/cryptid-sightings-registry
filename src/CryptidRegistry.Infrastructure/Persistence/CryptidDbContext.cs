@@ -9,6 +9,19 @@ public class CryptidDbContext(DbContextOptions<CryptidDbContext> options) : DbCo
     public DbSet<Cryptid> Cryptids => Set<Cryptid>();
     public DbSet<Sighting> Sightings => Set<Sighting>();
 
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        foreach (var entry in ChangeTracker.Entries<Sighting>())
+        {
+            if (entry.State is EntityState.Added or EntityState.Modified)
+            {
+                entry.Property<Guid>("Version").CurrentValue = Guid.NewGuid();
+            }
+        }
+
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
