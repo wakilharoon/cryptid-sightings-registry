@@ -15,4 +15,6 @@ public interface ISightingRepository
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 
     Guid? GetVersion(Sighting sighting);
+
+    void SetOriginalVersion(Sighting sighting, Guid version);
 }

@@ -8,7 +8,7 @@ public static class ETag
         $"W/\"{Convert.ToBase64String(version.ToByteArray())}\"";
 
     // Extract the raw token from an incoming If-Match header value.
-    public static byte[]? ParseVersion(string? ifMatchHeader)
+    public static Guid? ParseVersion(string? ifMatchHeader)
     {
         if (string.IsNullOrWhiteSpace(ifMatchHeader))
             return null;
@@ -21,9 +21,9 @@ public static class ETag
 
         try
         {
-            return Convert.FromBase64String(trimmed);
+            return new Guid(Convert.FromBase64String(trimmed));
         }
-        catch (FormatException)
+        catch (Exception ex) when (ex is FormatException or ArgumentException)
         {
             return null;
         }

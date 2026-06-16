@@ -41,4 +41,9 @@ public class SightingRepository(CryptidDbContext context) : ISightingRepository
         var entry = context.Entry(sighting);
         return entry.Property<Guid>("Version").CurrentValue;
     }
+
+    public void SetOriginalVersion(Sighting sighting, Guid version)
+    {
+        context.Entry(sighting).Property<Guid>("Version").OriginalValue = version;
+    }
 }

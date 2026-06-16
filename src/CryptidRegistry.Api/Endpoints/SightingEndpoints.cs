@@ -60,12 +60,21 @@ public static class SightingEndpoints
             : TypedResults.Ok(sightings);
     }
 
-    private static async Task<Results<Ok<SightingResponse>, NotFound>> UpdateVerification(Guid id, UpdateVerificationRequest request, SightingService service, CancellationToken cancellationToken)
+    private static async Task<Results<Ok<SightingResponse>, NotFound, ProblemHttpResult>> UpdateVerification(Guid id, UpdateVerificationRequest request, [FromHeader(Name = "If-Match")] string? ifMatch, SightingService service, HttpContext httpContext, CancellationToken cancellationToken)
     {
-        var sighting = await service.UpdateVerificationAsync(id, request.Status, cancellationToken);
-        
+        var expectedVersion = ETag.ParseVersion(ifMatch);
+        if (expectedVersion is null)
+        {
+            return TypedResults.Problem(
+                title: "Precondition required",
+                detail: "This update requires an 'If-Match' header containing the current ETag of the sighting.",
+                statusCode: StatusCodes.Status428PreconditionRequired);
+        }
+
+        var sighting = await service.UpdateVerificationAsync(id, request.Status, expectedVersion.Value, cancellationToken);
+
         return sighting is null
-            ? TypedResults.NotFound()
-            : TypedResults.Ok(sighting);
+        ? TypedResults.NotFound()
+        : TypedResults.Ok(sighting);
     }
 }

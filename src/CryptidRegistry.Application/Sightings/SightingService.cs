@@ -41,12 +41,16 @@ public sealed class SightingService(ISightingRepository sightingRepository, ICry
         return sightings.Select(MapToResponse).ToList();
     }
 
-    public async Task<SightingResponse?> UpdateVerificationAsync(Guid id, VerificationStatus targetStatus, CancellationToken cancellationToken = default)
+    public async Task<SightingResponse?> UpdateVerificationAsync(Guid id, VerificationStatus targetStatus, Guid expectedVersion, CancellationToken cancellationToken = default)
     {
         var sighting = await sightingRepository.GetByIdAsync(id, cancellationToken);
         
         if (sighting is null)
             return null;
+
+        // Tell EF the version the client expects. If the row has changed since,
+        // SaveChanges will throw DbUpdateConcurrencyException, mapped to 412.
+        sightingRepository.SetOriginalVersion(sighting, expectedVersion);
 
         switch (targetStatus)
         {
