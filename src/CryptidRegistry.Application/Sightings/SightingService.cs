@@ -10,7 +10,6 @@ public sealed class SightingService(ISightingRepository sightingRepository, ICry
 {
     public async Task<SightingResponse?> CreateAsync(Guid cryptidId, CreateSightingRequest request, Guid reportedBy, CancellationToken cancellationToken = default)
     {
-        // The parent cryptid must exist. Returning null signals "parent not found", 404.
         if (!await cryptidRepository.ExistsAsync(cryptidId, cancellationToken))
             return null;
 
@@ -36,6 +35,34 @@ public sealed class SightingService(ISightingRepository sightingRepository, ICry
 
         var sightings = await sightingRepository.GetByCryptidAsync(cryptidId, cancellationToken);
         return sightings.Select(MapToResponse).ToList();
+    }
+
+    public async Task<SightingResponse?> UpdateVerificationAsync(Guid id, VerificationStatus targetStatus, CancellationToken cancellationToken = default)
+    {
+        var sighting = await sightingRepository.GetByIdAsync(id, cancellationToken);
+        
+        if (sighting is null)
+            return null;
+
+        switch (targetStatus)
+        {
+            case VerificationStatus.UnderReview:
+                sighting.StartReview();
+                break;
+            case VerificationStatus.Verified:
+                sighting.Verify();
+                break;
+            case VerificationStatus.Debunked:
+                sighting.Debunk();
+                break;
+            case VerificationStatus.Submitted:
+                throw new ArgumentException("Cannot transition a sighting back to Submitted.");
+            default:
+                throw new ArgumentException($"Unknown target status '{targetStatus}'.");
+        }
+
+        await sightingRepository.SaveChangesAsync(cancellationToken);
+        return MapToResponse(sighting);
     }
 
     private static SightingResponse MapToResponse(Sighting sighting) =>

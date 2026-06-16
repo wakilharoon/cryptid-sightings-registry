@@ -10,6 +10,7 @@ public static class SightingEndpoints
     public static RouteGroupBuilder MapSightingEndpoints(this RouteGroupBuilder group)
     {
         group.MapGet("/{id:guid}", GetSightingById);
+        group.MapPut("/{id:guid}/verification", UpdateVerification);
         return group;
     }
 
@@ -20,9 +21,17 @@ public static class SightingEndpoints
         return group;
     }
 
-    private static async Task<Results<Created<SightingResponse>, NotFound>> ReportSighting(Guid cryptidId, CreateSightingRequest request, [FromHeader(Name = "X-Investigator-Id")] Guid investigatorId, SightingService service, CancellationToken cancellationToken)
+    private static async Task<Results<Created<SightingResponse>, NotFound, ProblemHttpResult>> ReportSighting(Guid cryptidId, CreateSightingRequest request, [FromHeader(Name = "X-Investigator-Id")] Guid? investigatorId, SightingService service, CancellationToken cancellationToken)
     {
-        var sighting = await service.CreateAsync(cryptidId, request, investigatorId, cancellationToken);
+        if (investigatorId is null || investigatorId == Guid.Empty)
+        {
+            return TypedResults.Problem(
+                title: "Missing investigator identity",
+                detail: "The 'X-Investigator-Id' header is required and must be a non-empty GUID.",
+                statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        var sighting = await service.CreateAsync(cryptidId, request, investigatorId.Value, cancellationToken);
         return sighting is null
             ? TypedResults.NotFound()
             : TypedResults.Created($"/v1/sightings/{sighting.Id}", sighting);
@@ -42,5 +51,14 @@ public static class SightingEndpoints
         return sightings is null
             ? TypedResults.NotFound()
             : TypedResults.Ok(sightings);
+    }
+
+    private static async Task<Results<Ok<SightingResponse>, NotFound>> UpdateVerification(Guid id, UpdateVerificationRequest request, SightingService service, CancellationToken cancellationToken)
+    {
+        var sighting = await service.UpdateVerificationAsync(id, request.Status, cancellationToken);
+        
+        return sighting is null
+            ? TypedResults.NotFound()
+            : TypedResults.Ok(sighting);
     }
 }

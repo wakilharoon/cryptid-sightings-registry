@@ -1,4 +1,5 @@
 using CryptidRegistry.Api.Endpoints;
+using CryptidRegistry.Api.Infrastructure;
 using CryptidRegistry.Application.Cryptids;
 using CryptidRegistry.Application.Cryptids.Interfaces;
 using CryptidRegistry.Application.Sightings;
@@ -12,26 +13,36 @@ var builder = WebApplication.CreateBuilder(args);
 
 // --- Register ---
 
-// The database connection, read from configuration.
+// Database
 var connectionString = builder.Configuration.GetConnectionString("CryptidDatabase")
     ?? throw new InvalidOperationException("Connection string 'CryptidDatabase' not found.");
 
 builder.Services.AddDbContext<CryptidDbContext>(options =>
     options.UseSqlite(connectionString));
 
-// Repositories DI
+// JSON
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+});
+
+// Repositories
 builder.Services.AddScoped<ISightingRepository, SightingRepository>();
 builder.Services.AddScoped<ICryptidRepository, CryptidRepository>();
 
-// Services DI
+// Services
 builder.Services.AddScoped<CryptidService>();
 builder.Services.AddScoped<SightingService>();
 
-// OpenAPI document generation.
+// OpenAPI
 builder.Services.AddOpenApi();
 
 // Validation
 builder.Services.AddValidation();
+
+// Exception handler
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 
 var app = builder.Build();
 
@@ -44,6 +55,8 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
+
+app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 
