@@ -1,4 +1,5 @@
 ﻿using CryptidRegistry.Api.Infrastructure;
+using CryptidRegistry.Application.Common;
 using CryptidRegistry.Application.Sightings;
 using CryptidRegistry.Application.Sightings.DTOs;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -52,9 +53,9 @@ public static class SightingEndpoints
         return TypedResults.Ok(response);
     }
 
-    private static async Task<Results<Ok<IReadOnlyList<SightingResponse>>, NotFound>> GetSightingsByCryptid(Guid cryptidId, SightingService service, CancellationToken cancellationToken)
+    private static async Task<Results<Ok<PagedResult<SightingResponse>>, NotFound>> GetSightingsByCryptid(Guid cryptidId, [AsParameters] PaginationParameters pagination, SightingService service, CancellationToken cancellationToken)
     {
-        var sightings = await service.GetByCryptidAsync(cryptidId, cancellationToken);
+        var sightings = await service.GetByCryptidPagedAsync(cryptidId, pagination, cancellationToken);
         return sightings is null
             ? TypedResults.NotFound()
             : TypedResults.Ok(sightings);
@@ -74,7 +75,7 @@ public static class SightingEndpoints
         var sighting = await service.UpdateVerificationAsync(id, request.Status, expectedVersion.Value, cancellationToken);
 
         return sighting is null
-        ? TypedResults.NotFound()
-        : TypedResults.Ok(sighting);
+            ? TypedResults.NotFound()
+            : TypedResults.Ok(sighting);
     }
 }

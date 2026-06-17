@@ -12,12 +12,21 @@ public class SightingRepository(CryptidDbContext context) : ISightingRepository
         await context.Sightings.AddAsync(sighting, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Sighting>> GetByCryptidAsync(Guid cryptidId, CancellationToken cancellationToken = default)
+    public async Task<(IReadOnlyList<Sighting> Items, int TotalCount)> GetByCryptidPagedAsync(Guid cryptidId, int page, int pageSize, CancellationToken cancellationToken = default)
     {
-        return await context.Sightings
+        var query = context.Sightings
             .Where(s => s.CryptidId == cryptidId)
             .OrderByDescending(s => s.ObservedAt)
+            .ThenBy(s => s.Id);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
     }
 
     public async Task<Sighting?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)

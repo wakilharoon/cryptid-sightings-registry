@@ -20,7 +20,9 @@ public class CryptidRepository(CryptidDbContext context) : ICryptidRepository
 
     public async Task<(IReadOnlyList<Cryptid> Items, int TotalCount)> GetPagedAsync(int page, int pageSize, CancellationToken cancellationToken = default)
     {
-        var query = context.Cryptids.OrderBy(c => c.Name);
+        var query = context.Cryptids
+            .OrderBy(c => c.Name)
+            .ThenBy(c => c.Id);
 
         var totalCount = await query.CountAsync(cancellationToken);
 

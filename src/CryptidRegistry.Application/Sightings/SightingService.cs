@@ -1,4 +1,6 @@
-﻿using CryptidRegistry.Application.Cryptids.Interfaces;
+﻿using CryptidRegistry.Application.Common;
+using CryptidRegistry.Application.Cryptids.DTOs;
+using CryptidRegistry.Application.Cryptids.Interfaces;
 using CryptidRegistry.Application.Sightings.DTOs;
 using CryptidRegistry.Application.Sightings.Interfaces;
 using CryptidRegistry.Domain.Common;
@@ -32,13 +34,18 @@ public sealed class SightingService(ISightingRepository sightingRepository, ICry
         return (MapToResponse(sighting), version);
     }
 
-    public async Task<IReadOnlyList<SightingResponse>?> GetByCryptidAsync(Guid cryptidId, CancellationToken cancellationToken = default)
+    public async Task<PagedResult<SightingResponse>?> GetByCryptidPagedAsync(Guid cryptidId, PaginationParameters pagination, CancellationToken cancellationToken = default)
     {
         if (!await cryptidRepository.ExistsAsync(cryptidId, cancellationToken))
             return null;
 
-        var sightings = await sightingRepository.GetByCryptidAsync(cryptidId, cancellationToken);
-        return sightings.Select(MapToResponse).ToList();
+        var (page, pageSize) = pagination.Normalized();
+
+        var (sightings, totalCount) = await sightingRepository.GetByCryptidPagedAsync(cryptidId, page, pageSize, cancellationToken);
+
+        var items = sightings.Select(MapToResponse).ToList();
+
+        return new PagedResult<SightingResponse>(items, page, pageSize, totalCount);
     }
 
     public async Task<SightingResponse?> UpdateVerificationAsync(Guid id, VerificationStatus targetStatus, Guid expectedVersion, CancellationToken cancellationToken = default)
