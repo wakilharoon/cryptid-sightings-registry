@@ -14,4 +14,8 @@
     <PackageReference Include="Scalar.AspNetCore" Version="2.16.3" />
   </ItemGroup>
 
+  <ItemGroup>
+	<InternalsVisibleTo Include="CryptidRegistry.Tests" />
+  </ItemGroup>
+
 </Project>

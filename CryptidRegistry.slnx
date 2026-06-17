@@ -8,4 +8,7 @@
     <Project Path="src/CryptidRegistry.Domain/CryptidRegistry.Domain.csproj" />
     <Project Path="src/CryptidRegistry.Infrastructure/CryptidRegistry.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CryptidRegistry.Tests/CryptidRegistry.Tests.csproj" />
+  </Folder>
 </Solution>
