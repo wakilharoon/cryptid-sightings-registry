@@ -67,7 +67,6 @@ public class CryptidApiTests : IClassFixture<CryptidApiFactory>
     [Fact]
     public async Task ListCryptids_ReturnsPagedEnvelope()
     {
-        // Ensure at least a couple exist.
         await _client.PostAsJsonAsync("/v1/cryptids", new { name = "Chupacabra", description = "Goat sucker." });
         await _client.PostAsJsonAsync("/v1/cryptids", new { name = "Yeti", description = "Snow dweller." });
 
