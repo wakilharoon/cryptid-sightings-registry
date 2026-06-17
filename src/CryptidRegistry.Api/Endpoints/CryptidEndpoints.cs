@@ -1,4 +1,5 @@
-﻿using CryptidRegistry.Application.Cryptids;
+﻿using CryptidRegistry.Application.Common;
+using CryptidRegistry.Application.Cryptids;
 using CryptidRegistry.Application.Cryptids.DTOs;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -14,10 +15,10 @@ public static class CryptidEndpoints
         return group;
     }
 
-    private static async Task<Ok<IReadOnlyList<CryptidResponse>>> GetAllCryptids(CryptidService service, CancellationToken cancellationToken)
+    private static async Task<Ok<PagedResult<CryptidResponse>>> GetAllCryptids([AsParameters] PaginationParameters pagination, CryptidService service, CancellationToken cancellationToken)
     {
-        var cryptids = await service.GetAllAsync(cancellationToken);
-        return TypedResults.Ok(cryptids);
+        var result = await service.GetPagedAsync(pagination, cancellationToken);
+        return TypedResults.Ok(result);
     }
 
     private static async Task<Results<Ok<CryptidResponse>, NotFound>> GetCryptidById(Guid id, CryptidService service, CancellationToken cancellationToken)

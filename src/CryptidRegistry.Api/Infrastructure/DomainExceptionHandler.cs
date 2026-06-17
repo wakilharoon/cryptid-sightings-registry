@@ -13,6 +13,7 @@ public sealed class DomainExceptionHandler(IProblemDetailsService problemDetails
         {
             InvalidStateTransitionException => (StatusCodes.Status409Conflict, "Invalid state transition"),
             DbUpdateConcurrencyException => (StatusCodes.Status412PreconditionFailed, "Precondition failed"),
+            BadHttpRequestException => (StatusCodes.Status400BadRequest, "Malformed request"),
             ArgumentException => (StatusCodes.Status422UnprocessableEntity, "Invalid request"),
             _ => (0, string.Empty)
         };

@@ -6,7 +6,7 @@ public interface ICryptidRepository
 {
     Task<Cryptid?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<Cryptid>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<(IReadOnlyList<Cryptid> Items, int TotalCount)> GetPagedAsync(int page, int pageSize, CancellationToken cancellationToken = default);
 
     Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default);
 
